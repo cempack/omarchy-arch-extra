@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.cempack.arch-extra",
+  "name": "Official Arch",
+  "version": "1.0.0",
+  "author": "Elliot",
+  "license": "MIT",
+  "description": "Install selected Arch packages from the live official Extra/Core mirrors, bypassing Omarchy's delayed snapshot.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Official Arch",
+    "description": "Type a package name and install the live official Arch build in a terminal.",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "repo": "extra",
+      "arch": "x86_64"
+    },
+    "schema": [
+      {
+        "key": "repo",
+        "type": "string",
+        "label": "Arch repository",
+        "defaultValue": "extra",
+        "description": "Official repository used for lookups: extra, core, or multilib."
+      },
+      {
+        "key": "arch",
+        "type": "string",
+        "label": "Architecture",
+        "defaultValue": "x86_64",
+        "description": "Package architecture: x86_64 or aarch64."
+      }
+    ]
+  }
+}
