@@ -84,5 +84,6 @@ assert.ok(/\bfunction open\(/.test(panel), "Panel must expose open()")
 assert.ok(/\bfunction close\(/.test(panel), "Panel must expose close()")
 assert.ok(panel.includes("TextField"), "Panel must include a package name field")
 assert.ok(panel.includes("install-from-arch"), "Panel must launch the plugin helper by path")
+assert.ok(!/centerOnBar\s*:\s*true/.test(panel), "right-section popout must anchor to the bar icon, not screen center")
 
 console.log("qml-contract-test: ok")
