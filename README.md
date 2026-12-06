@@ -1,16 +1,21 @@
-# Official Arch
+<h1 align="center">Official Arch for Omarchy</h1>
 
-Install selected Arch packages from the live official mirrors, bypassing Omarchy's delayed snapshot for those packages only.
+<p align="center">
+  Install a package from the live Arch mirror without leaving Omarchy's snapshot for everything else.
+</p>
 
-Omarchy's `omarchy pkg add` and menu installer use the configured channel mirror. This plugin looks up `archlinux.org` package metadata and runs `sudo pacman -U` against `https://geo.mirror.pkgbuild.com`. Other packages stay on Omarchy's mirror.
+<p align="center">
+  <img alt="Omarchy plugin" src="https://img.shields.io/badge/Omarchy-plugin-8D8D8D">
+  <img alt="Version 1.0.1" src="https://img.shields.io/badge/version-1.0.1-8D8D8D">
+  <img alt="core, extra, multilib" src="https://img.shields.io/badge/repos-core%20%7C%20extra%20%7C%20multilib-8D8D8D">
+  <img alt="No sudoers changes" src="https://img.shields.io/badge/sudoers-untouched-8D8D8D">
+  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-8D8D8D">
+</p>
 
-## Requirements
-
-- Omarchy 4 / Quattro shell
-- `curl`, `jq`, `sudo`, `uwsm-app`, and `xdg-terminal-exec`
-- A terminal that can prompt for your sudo password
-
-The plugin does not write sudoers rules, does not use `pkexec`, and does not pipe downloads into a shell. Package names are validated before any network call. The helper only accepts `core`, `extra`, or `multilib` and only downloads `*.pkg.tar.zst|xz|gz` filenames from the official geo mirror.
+<p align="center">
+  <img alt="The panel" src="screenshots/panel.png" width="400">
+  <img alt="A rejected name" src="screenshots/invalid.png" width="400">
+</p>
 
 ## Install
 
@@ -18,44 +23,23 @@ The plugin does not write sudoers rules, does not use `pkexec`, and does not pip
 omarchy plugin add https://github.com/cempack/omarchy-arch-extra.git --enable
 ```
 
-For a local checkout:
+Needs `curl`, `jq`, `sudo` and a terminal, all part of Omarchy.
 
-```sh
-PLUGIN_ID="io.github.cempack.arch-extra"
-PLUGIN_DIR="$HOME/.config/omarchy/plugins/$PLUGIN_ID"
-rsync -a --delete --exclude .git --exclude test "$PWD/" "$PLUGIN_DIR/"
-omarchy plugin validate "$PLUGIN_DIR"
-omarchy-shell shell rescanPlugins
-omarchy plugin enable "$PLUGIN_ID" --section right
-```
+## Use
 
-## Usage
+Click the package icon, type one or more package names, press Enter. A terminal lists the files it resolved and runs `sudo pacman -U` on them.
 
-Click the package icon in the bar. Type one or more official package names, then press Enter or Install. A floating terminal lists the resolved URLs and runs `sudo pacman -U`.
+Omarchy's snapshot does not know about that newer build. Until it catches up, a `pacman -Syu` may put the older one back.
 
-```sh
-omarchy-shell shell summon io.github.cempack.arch-extra '{}'
-omarchy-shell shell hide io.github.cempack.arch-extra
-```
+## What it does and does not do
 
-Until Omarchy's snapshot catches up, later official Arch releases of those packages need another install from this panel. Avoid `pacman -Syu`/`-Suu` if you need to keep a newer package than the Omarchy mirror.
+- Looks each name up on `archlinux.org`, then downloads only from `geo.mirror.pkgbuild.com`.
+- Accepts only plain package names and `*.pkg.tar.zst|xz|gz` files.
+- Writes no sudoers rule, uses no `pkexec`, pipes nothing into a shell.
 
-## Configure
+## Settings
 
-```sh
-omarchy bar move io.github.cempack.arch-extra --section right
-```
-
-Widget settings `repo` (`extra`, `core`, or `multilib`) and `arch` (`x86_64` or `aarch64`) live on the plugin's bar entry in `~/.config/omarchy/shell.json`.
-
-## Tests
-
-```sh
-node test/model-test.js
-bash test/install-from-arch-test.sh
-node test/qml-contract-test.js
-omarchy plugin validate "$PWD"
-```
+`repo` (`extra`, `core`, `multilib`) and `arch` (`x86_64`, `aarch64`), on the plugin's bar entry in `~/.config/omarchy/shell.json`.
 
 ## Remove
 
@@ -63,6 +47,4 @@ omarchy plugin validate "$PWD"
 omarchy plugin remove io.github.cempack.arch-extra
 ```
 
-## License
-
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).
