@@ -1,7 +1,9 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -18,7 +20,9 @@ Panel {
   property bool editingPackages: false
 
   readonly property var barIdentity: hostWidget || root
-  readonly property color contentForeground: bar ? bar.foreground : Color.foreground
+  readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color urgent: bar && bar.urgent ? bar.urgent : Commons.Color.urgent
+  readonly property color dim: Qt.darker(contentForeground, 1.55)
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property string repo: Model.normalizeRepo(setting("repo", "extra"))
   readonly property string arch: Model.normalizeArch(setting("arch", "x86_64"))
@@ -106,7 +110,7 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: keyCatcher
-    contentWidth: panel.fittedContentWidth(Style.space(420))
+    contentWidth: panel.fittedContentWidth(Style.space(380))
     contentHeight: panel.fittedContentHeight(content.implicitHeight)
 
     PanelKeyCatcher {
@@ -121,21 +125,26 @@ Panel {
         width: parent.width
         spacing: Style.space(12)
 
-        Text {
+        PanelHero {
           width: parent.width
-          text: "Official Arch"
-          color: root.contentForeground
-          font.family: root.contentFontFamily
-          font.pixelSize: Style.font.subtitle
-          font.bold: true
+          title: "Official Arch"
+          meta: root.repo + " · " + root.arch
+          foreground: root.contentForeground
+          fontFamily: root.contentFontFamily
+          iconComponent: Component {
+            Text {
+              text: "󰏖"
+              textFormat: Text.PlainText
+              color: root.contentForeground
+              font.family: root.contentFontFamily
+              font.pixelSize: Style.font.display
+            }
+          }
         }
 
-        Text {
+        Caption {
           width: parent.width
-          text: "Install live official Arch packages. Other packages stay on Omarchy's delayed mirror."
-          color: Qt.darker(root.contentForeground, 1.45)
-          font.family: root.contentFontFamily
-          font.pixelSize: Style.font.bodySmall
+          text: "Installs the live build from the official Arch mirror. Everything else stays on Omarchy's mirror."
           wrapMode: Text.WordWrap
         }
 
@@ -145,6 +154,7 @@ Panel {
           placeholderText: "ollama ollama-cuda"
           foreground: root.contentForeground
           font.family: root.contentFontFamily
+          onTextChanged: root.statusText = ""
 
           Keys.onPressed: function(event) {
             if (event.key === Qt.Key_Escape) {
@@ -157,57 +167,45 @@ Panel {
           }
         }
 
-        Row {
+        // What went wrong, next to the field it is about.
+        Caption {
+          visible: root.statusText !== ""
           width: parent.width
-          spacing: Style.space(8)
+          text: root.statusText
+          color: root.urgent
+          wrapMode: Text.WordWrap
+        }
 
-          Text {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - installButton.width - parent.spacing
-            text: root.statusText !== "" ? root.statusText : ("Repo " + root.repo + " / " + root.arch)
-            color: root.statusText !== "" ? (root.bar && root.bar.urgent ? root.bar.urgent : Color.urgent) : Qt.darker(root.contentForeground, 1.5)
-            font.family: root.contentFontFamily
-            font.pixelSize: Style.font.bodySmall
+        RowLayout {
+          width: parent.width
+          spacing: Style.space(10)
+
+          Caption {
+            Layout.fillWidth: true
+            text: "A terminal asks for your sudo password, then runs pacman -U."
             wrapMode: Text.WordWrap
           }
 
-          Rectangle {
-            id: installButton
-            width: Style.space(88)
-            height: Style.space(32)
-            radius: Style.cornerRadius
-            color: installMouse.containsMouse
-              ? Style.hoverFillFor(root.contentForeground, Color.accent)
-              : Qt.rgba(root.contentForeground.r, root.contentForeground.g, root.contentForeground.b, 0.12)
-
-            Text {
-              anchors.centerIn: parent
-              text: "Install"
-              color: root.contentForeground
-              font.family: root.contentFontFamily
-              font.pixelSize: Style.font.body
-              font.bold: true
-            }
-
-            MouseArea {
-              id: installMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: root.launchInstall()
-            }
+          Button {
+            Layout.alignment: Qt.AlignVCenter
+            text: "Install"
+            iconText: "󰇚"
+            tooltipText: "Enter"
+            selected: true
+            bordered: true
+            foreground: root.contentForeground
+            fontFamily: root.contentFontFamily
+            onClicked: root.launchInstall()
           }
-        }
-
-        Text {
-          width: parent.width
-          text: "A terminal asks for your sudo password, then runs pacman -U from geo.mirror.pkgbuild.com."
-          color: Qt.darker(root.contentForeground, 1.7)
-          font.family: root.contentFontFamily
-          font.pixelSize: Style.font.caption
-          wrapMode: Text.WordWrap
         }
       }
     }
+  }
+
+  component Caption: Text {
+    textFormat: Text.PlainText
+    color: root.dim
+    font.family: root.contentFontFamily
+    font.pixelSize: Style.font.caption
   }
 }

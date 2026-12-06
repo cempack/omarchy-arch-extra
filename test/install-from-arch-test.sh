@@ -64,4 +64,19 @@ if "$HELPER" --repo extra --arch x86_64 badpkg >/tmp/arch-extra-file.out 2>/tmp/
 fi
 grep -q 'Invalid package filename' /tmp/arch-extra-file.err || fail "unsafe filenames must be rejected"
 
+if "$HELPER" --repo extra --arch x86_64 nosuchpkg >/tmp/arch-extra-missing.out 2>/tmp/arch-extra-missing.err; then
+  fail "accepted a package the lookup could not find"
+fi
+grep -q 'No package named nosuchpkg in extra/x86_64' /tmp/arch-extra-missing.err || fail "a failed lookup must name the package"
+grep -q 'SUDO' /tmp/arch-extra-missing.out && fail "nothing may be installed after a failed lookup"
+
+# pacman's exit status is the helper's, and a failed install still reaches the end of the script.
+printf '%s\n' '#!/usr/bin/env bash' 'exit 7' >"$FAKE_BIN/sudo"
+status=0
+"$HELPER" --repo extra --arch x86_64 ollama >/dev/null 2>&1 || status=$?
+[[ $status -eq 7 ]] || fail "expected pacman's exit status 7, got $status"
+
+rm -f /tmp/arch-extra-reject.out /tmp/arch-extra-reject.err /tmp/arch-extra-file.out /tmp/arch-extra-file.err \
+  /tmp/arch-extra-missing.out /tmp/arch-extra-missing.err
+
 echo "install-from-arch-test: ok"

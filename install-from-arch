@@ -59,7 +59,8 @@ URLS=()
 for pkg in "${PACKAGES[@]}"; do
   is_valid_package_name "$pkg" || { echo "Invalid package name: $pkg" >&2; exit 1; }
   json="$(curl -fsSL --proto '=https' --tlsv1.2 --max-time 15 \
-    "https://archlinux.org/packages/${REPO}/${ARCH}/${pkg}/json/")"
+    "https://archlinux.org/packages/${REPO}/${ARCH}/${pkg}/json/")" \
+    || { echo "No package named $pkg in ${REPO}/${ARCH} (or archlinux.org could not be reached)" >&2; exit 1; }
   filename="$(printf '%s' "$json" | jq -r '.filename // empty')"
   pkgname="$(printf '%s' "$json" | jq -r '.pkgname // empty')"
   [[ $pkgname == "$pkg" ]] || { echo "Package metadata name mismatch for $pkg" >&2; exit 1; }
@@ -75,8 +76,9 @@ echo "Installing from official Arch (${REPO}/${ARCH}):"
 printf '  %s\n' "${URLS[@]}"
 echo
 
-sudo pacman -U "${URLS[@]}"
-status=$?
+# Keep going after a failed or cancelled install so the terminal still says it is done.
+status=0
+sudo pacman -U "${URLS[@]}" || status=$?
 
 if (( status != 130 )) && command -v omarchy-show-done >/dev/null; then
   omarchy-show-done || true

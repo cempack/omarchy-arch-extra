@@ -36,8 +36,10 @@ BarWidget {
     if (panelLoader.item) panelLoader.item.closeForPopoutSwitch()
   }
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  // A top or bottom bar gives the widget one icon slot of width and the bar's
+  // thickness of height; a left or right bar (root.vertical) swaps the two.
+  implicitWidth: root.vertical ? Math.max(button.implicitWidth, root.barSize) : button.implicitWidth
+  implicitHeight: root.vertical ? button.implicitHeight : Math.max(button.implicitHeight, root.barSize)
 
   onBarChanged: injectPanel()
   onSettingsChanged: injectPanel()

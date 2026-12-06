@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.cempack.arch-extra",
   "name": "Official Arch",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Elliot",
   "license": "MIT",
   "description": "Install selected Arch packages from the live official Extra/Core mirrors, bypassing Omarchy's delayed snapshot.",
